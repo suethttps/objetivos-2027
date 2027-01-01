@@ -1,0 +1,6 @@
+# Variáveis de ambiente locais e segredos
+.env
+
+# Referências locais para a IA. Só a pasta é versionada.
+refs/*
+!refs/.gitkeep
