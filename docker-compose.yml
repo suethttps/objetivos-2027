@@ -1,0 +1,35 @@
+# Somente infraestrutura de desenvolvimento, acessível só por esta máquina.
+# A API e os apps rodam fora do Docker.
+name: objetivos2027
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-objetivos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-objetivos}
+      POSTGRES_DB: ${POSTGRES_DB:-objetivos}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # Servidor SMTP falso: captura os e-mails e mostra numa página web
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:${SMTP_PORT:-1026}:1025" # SMTP
+      - "127.0.0.1:${MAILPIT_PORT:-8026}:8025" # página web
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

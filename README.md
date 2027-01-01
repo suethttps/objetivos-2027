@@ -4,8 +4,8 @@ Aplicativo de lembretes de objetivos para 2027, organizados por mês, com apps n
 para Android, Windows e Linux. Funciona sem internet e sem conta; a conta é opcional e
 serve para ver os mesmos objetivos em todos os aparelhos.
 
-> **Situação:** só documentação. Nenhum app foi desenvolvido ainda. O nome do projeto é
-> provisório.
+> **Situação:** base pronta (mise, Docker e contrato da API). Nem a API nem os apps foram
+> desenvolvidos ainda. O nome do projeto é provisório.
 
 | Parte | Tecnologia | Pasta |
 |---|---|---|
@@ -13,6 +13,19 @@ serve para ver os mesmos objetivos em todos os aparelhos.
 | Android | Kotlin, Jetpack Compose | `app/android` |
 | Windows | C#, WPF (proposta) | `app/windows` |
 | Linux | Rust, GTK4, Relm4 | `app/linux` |
+
+## Começando
+
+Requisitos: `mise` e `docker` com o plugin `compose`.
+
+```bash
+mise trust             # só na primeira vez
+mise install
+mise run infra:up      # Postgres e Mailpit
+mise run contrato:check
+```
+
+O [contrato da API](contracts/openapi.yaml) descreve as rotas que a API vai oferecer.
 
 ## Documentação
 
