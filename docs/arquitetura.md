@@ -40,6 +40,8 @@ dados e o login são próprios deste projeto.
 | Dados primeiro no aparelho | Funciona sem internet e sem conta |
 | Conta opcional | Serve só para sincronizar |
 | Conflitos resolvidos pela API | Evita repetir a regra em três linguagens |
-| Clientes C# e Kotlin gerados do OpenAPI | Mantém os apps de acordo com a API |
-| WPF no Windows (**proposta**) | Maduro e, em princípio, compilável no WSL |
+| Cliente C# escrito à mão | São poucas rotas; um teste confere contra a API real |
+| Cliente Kotlin gerado do OpenAPI | A confirmar na etapa do Android |
+| WPF no Windows | Maduro e compilável no WSL |
+| Visual de caderno | Cada mês abre em duas páginas, objetivos e diário, com cor e desenho próprios. Tudo é escrito direto na linha |
 | GTK4 com Relm4 no Linux | Visual nativo e componentes prontos, como calendário |

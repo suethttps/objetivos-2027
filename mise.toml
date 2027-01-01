@@ -1,6 +1,9 @@
 # Ferramentas, variáveis e tarefas do projeto. Veja docs/desenvolvimento.md.
-# Rust, Java e .NET entram na etapa em que cada parte começar.
+# Java entra com o app Android.
 [tools]
+rust = "1.100"
+dotnet = "10.0.405" # app Windows
+watchexec = "2.9.1" # reinicia a API ao salvar
 vacuum = "0.44.0" # valida o contrato OpenAPI
 
 [env]
@@ -12,18 +15,47 @@ POSTGRES_PASSWORD = "objetivos"
 POSTGRES_DB = "objetivos"
 POSTGRES_PORT = "5433" # 5432 fica livre para outros projetos
 
+DATABASE_URL = "postgres://objetivos:objetivos@localhost:5433/objetivos"
+
 # Mailpit: captura os e-mails sem enviá-los
+SMTP_HOST = "localhost"
 SMTP_PORT = "1026"
+SMTP_TLS = "off" # só no desenvolvimento
 MAILPIT_PORT = "8026"
+MAIL_FROM = "Objetivos 2027 <nao-responda@localhost>"
+
+# API
+API_ENDERECO = "127.0.0.1:8080"
+SEGREDO_CODIGOS = "so-para-desenvolvimento-troque-em-producao" # público aqui: nunca usar em produção
+RUST_LOG = "info,tower_http=debug"
+
+# .NET no WSL: dispensa a libicu do sistema. O app no Windows não é afetado.
+DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1"
+DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+DOTNET_NOLOGO = "1"
 
 # Sobrescritas locais (opcional, fora do git): copie .env-example para .env.
 # Fica por último para ter prioridade sobre os valores acima.
 _.file = ".env"
 
+# ---------- Desenvolvimento ----------
+[tasks."api:dev"]
+description = "Roda a API, reiniciando ao salvar"
+depends = ["infra:up"]
+run = "watchexec -r -w api/back -w crates/core -w Cargo.toml -- cargo run -p objetivos-api"
+
+[tasks."windows:dev"]
+description = "Compila o app Windows, copia para o Windows e abre (só no WSL)"
+run = "./scripts/windows-dev.sh"
+
 # ---------- Infra (Docker) ----------
 [tasks."infra:up"]
 description = "Sobe Postgres e Mailpit em segundo plano"
 run = "docker compose up -d --wait"
+
+[tasks."infra:db"]
+description = "Sobe só o Postgres (usado pelos testes)"
+run = "docker compose up -d --wait postgres"
 
 [tasks."infra:down"]
 description = "Derruba Postgres e Mailpit (mantém os dados)"
@@ -47,3 +79,21 @@ run = "docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POST
 [tasks."contrato:check"]
 description = "Valida o contrato da API"
 run = "vacuum lint --details --no-banner --fail-severity warn --ruleset contracts/regras.yaml contracts/openapi.yaml"
+
+[tasks."windows:check"]
+description = "Compila o app Windows; avisos contam como erros"
+run = "dotnet build app/windows/Objetivos.slnx"
+
+[tasks."windows:tests"]
+description = "Testa os dados, a sincronização e a agenda do app Windows"
+run = "dotnet test app/windows/Testes"
+
+[tasks.check]
+description = "Formatação e lint do Rust e validação do contrato"
+depends = ["contrato:check"]
+run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets -- -D warnings"]
+
+[tasks.tests]
+description = "Roda os testes do Rust (cada um usa um banco temporário no Postgres)"
+depends = ["infra:db"]
+run = "cargo test --workspace"

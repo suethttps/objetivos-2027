@@ -1,17 +1,17 @@
 # Objetivos 2027
 
-Aplicativo de lembretes de objetivos para 2027, organizados por mês, com apps nativos
-para Android, Windows e Linux. Funciona sem internet e sem conta; a conta é opcional e
-serve para ver os mesmos objetivos em todos os aparelhos.
+Aplicativo de objetivos para 2027, organizados por mês, com lembretes e diário. Tem apps
+nativos para Android, Windows e Linux. Funciona sem internet e sem conta; a conta é
+opcional e serve para ver os mesmos objetivos em todos os aparelhos.
 
-> **Situação:** base pronta (mise, Docker e contrato da API). Nem a API nem os apps foram
-> desenvolvidos ainda. O nome do projeto é provisório.
+> **Situação:** API e app Windows funcionando em desenvolvimento. Faltam os apps Android e
+> Linux, e nada foi publicado. O nome do projeto é provisório.
 
 | Parte | Tecnologia | Pasta |
 |---|---|---|
 | API | Rust, Axum, Postgres | `api/back` |
 | Android | Kotlin, Jetpack Compose | `app/android` |
-| Windows | C#, WPF (proposta) | `app/windows` |
+| Windows | C#, WPF | `app/windows` |
 | Linux | Rust, GTK4, Relm4 | `app/linux` |
 
 ## Começando
@@ -21,11 +21,12 @@ Requisitos: `mise` e `docker` com o plugin `compose`.
 ```bash
 mise trust             # só na primeira vez
 mise install
-mise run infra:up      # Postgres e Mailpit
-mise run contrato:check
+mise run api:dev       # sobe Postgres e Mailpit e roda a API
+mise run windows:dev   # em outro terminal: abre o app no Windows
 ```
 
-O [contrato da API](contracts/openapi.yaml) descreve as rotas que a API vai oferecer.
+A API fica em http://localhost:8080 e os códigos de login aparecem no Mailpit, em
+http://localhost:8026. As rotas estão no [contrato da API](contracts/openapi.yaml).
 
 ## Documentação
 
