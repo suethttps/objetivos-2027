@@ -1,7 +1,7 @@
 # Ferramentas, variáveis e tarefas do projeto. Veja docs/desenvolvimento.md.
 # Java entra com o app Android.
 [tools]
-rust = "1.100"
+rust = { version = "1.100", profile = "minimal", components = "rustfmt,clippy" }
 dotnet = "10.0.405" # app Windows
 watchexec = "2.9.1" # reinicia a API ao salvar
 vacuum = "0.44.0" # valida o contrato OpenAPI
