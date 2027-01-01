@@ -1,0 +1,49 @@
+# Ferramentas, variáveis e tarefas do projeto. Veja docs/desenvolvimento.md.
+# Rust, Java e .NET entram na etapa em que cada parte começar.
+[tools]
+vacuum = "0.44.0" # valida o contrato OpenAPI
+
+[env]
+COMPOSE_PROJECT_NAME = "objetivos2027"
+
+# Postgres (docker-compose.yml). Valores só de desenvolvimento.
+POSTGRES_USER = "objetivos"
+POSTGRES_PASSWORD = "objetivos"
+POSTGRES_DB = "objetivos"
+POSTGRES_PORT = "5433" # 5432 fica livre para outros projetos
+
+# Mailpit: captura os e-mails sem enviá-los
+SMTP_PORT = "1026"
+MAILPIT_PORT = "8026"
+
+# Sobrescritas locais (opcional, fora do git): copie .env-example para .env.
+# Fica por último para ter prioridade sobre os valores acima.
+_.file = ".env"
+
+# ---------- Infra (Docker) ----------
+[tasks."infra:up"]
+description = "Sobe Postgres e Mailpit em segundo plano"
+run = "docker compose up -d --wait"
+
+[tasks."infra:down"]
+description = "Derruba Postgres e Mailpit (mantém os dados)"
+run = "docker compose down"
+
+[tasks."infra:reset"]
+description = "Derruba a infra e APAGA os dados do banco"
+confirm = "Isso apaga os dados do banco de desenvolvimento. Continuar?"
+run = "docker compose down -v"
+
+[tasks."infra:logs"]
+description = "Acompanha os logs da infra"
+run = "docker compose logs -f"
+
+[tasks."db:psql"]
+description = "Abre o psql no banco de desenvolvimento"
+raw = true
+run = "docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'"
+
+# ---------- Qualidade ----------
+[tasks."contrato:check"]
+description = "Valida o contrato da API"
+run = "vacuum lint --details --no-banner --fail-severity warn --ruleset contracts/regras.yaml contracts/openapi.yaml"

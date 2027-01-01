@@ -1,6 +1,6 @@
 # Dados e sincronização
 
-Desenho inicial, a confirmar no desenvolvimento da API.
+Os limites e formatos exatos estão no [contrato da API](../contracts/openapi.yaml).
 
 ## Objetivo
 
@@ -31,13 +31,15 @@ ficam em SQLite; na API, em Postgres.
 A sincronização é feita **item por item**:
 
 1. O app salva a mudança no aparelho e a marca como pendente.
-2. Com conta e internet, envia as pendentes.
+2. Com conta e internet, envia as pendentes e a última revisão que recebeu.
 3. A API grava cada uma e dá a ela uma nova revisão.
-4. O app pede o que mudou desde a última revisão que recebeu.
+4. Na mesma resposta, a API devolve tudo o que mudou desde aquela revisão.
 
 Regras:
 
 - **Conflito:** se o mesmo item mudou em dois aparelhos, vale a última alteração que
   chegou à API.
 - **Exclusão:** o item fica marcado como excluído, para não reaparecer por outro aparelho.
+- **Objetivo excluído:** os lembretes dele são excluídos junto.
+- **Tudo ou nada:** se um item enviado for inválido, nenhum do mesmo envio é gravado.
 - **Primeiro login:** os objetivos do aparelho são somados aos da conta. Nada é apagado.

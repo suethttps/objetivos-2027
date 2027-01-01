@@ -1,8 +1,32 @@
 # Ambiente de desenvolvimento
 
 O projeto fica no WSL, em `~/pessoal_workspace`, e não em `/mnt/c`, onde a compilação é
-bem mais lenta. O mise cuidará das versões e tarefas. **O `mise.toml` ainda não existe**:
-os comandos abaixo são os planejados.
+bem mais lenta. O mise cuida das versões e tarefas.
+
+## Tarefas disponíveis
+
+| Comando | O que faz |
+|---|---|
+| `mise run infra:up` | Sobe Postgres e Mailpit |
+| `mise run infra:down` | Derruba os dois e mantém os dados do banco |
+| `mise run infra:reset` | Derruba e **apaga** os dados do banco, depois de confirmar |
+| `mise run infra:logs` | Acompanha os logs |
+| `mise run db:psql` | Abre o banco no terminal |
+| `mise run contrato:check` | Valida o contrato da API |
+
+| Serviço | Endereço |
+|---|---|
+| Postgres | `postgres://objetivos:objetivos@localhost:5433/objetivos` |
+| Mailpit, e-mails capturados | http://localhost:8026 |
+| Mailpit, SMTP | `localhost:1026` |
+
+Os serviços só aceitam conexões desta máquina. As portas diferem das usadas pelo
+buildframes, para os dois projetos rodarem juntos. Para mudar algum valor, copie
+`.env-example` para `.env`.
+
+## Onde cada parte compila
+
+As tarefas dos apps, citadas abaixo, **ainda não existem**.
 
 | Parte | Compila em | Testa em |
 |---|---|---|

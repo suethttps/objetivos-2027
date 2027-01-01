@@ -23,7 +23,7 @@ flowchart LR
 | `app/windows/` | App Windows |
 | `app/linux/` | App Linux |
 | `crates/core/` | Modelos e regras em Rust usados pela API e pelo app Linux |
-| `contracts/` | Descrição OpenAPI da API e casos de teste comuns aos três apps |
+| `contracts/` | [Contrato OpenAPI](../contracts/openapi.yaml) da API e, depois, casos de teste comuns aos três apps |
 | `deploy/` | Publicação da API |
 | `docs/` | Documentação |
 | `scripts/` | Scripts chamados pelas tarefas do mise |

@@ -1,0 +1,551 @@
+# OpenAPI 3.0 de propósito: os geradores de C# e Kotlin têm suporte mais estável que no 3.1.
+openapi: 3.0.3
+info:
+  title: Objetivos 2027
+  version: 0.1.0
+  description: |
+    API da conta opcional. Os apps funcionam sem ela; a API só guarda e sincroniza os
+    objetivos e lembretes de quem entra na conta.
+  license:
+    name: A definir
+    url: https://github.com/suethttps/objetivos-2027
+  contact:
+    name: Repositório do projeto
+    url: https://github.com/suethttps/objetivos-2027
+servers:
+  - url: http://localhost:8080
+    description: Desenvolvimento
+  - url: http://10.0.2.2:8080
+    description: Desenvolvimento, visto pelo emulador Android
+tags:
+  - name: sistema
+    description: Situação da API
+  - name: login
+    description: Entrada com código por e-mail
+  - name: conta
+    description: Conta e aparelhos conectados
+  - name: sincronizacao
+    description: Objetivos e lembretes
+security:
+  - sessao: []
+
+paths:
+  /api/health:
+    get:
+      tags: [sistema]
+      operationId: verificarSaude
+      summary: Verifica a API
+      description: Informa se a API está no ar e consegue usar o banco.
+      security: []
+      responses:
+        "200":
+          description: API no ar
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Saude" }
+              example: { status: ok }
+        "503": { $ref: "#/components/responses/Indisponivel" }
+
+  /api/auth/codigo:
+    post:
+      tags: [login]
+      operationId: pedirCodigo
+      summary: Pede o código de login
+      description: |
+        Envia um código de 6 dígitos, válido por 10 minutos. Um novo pedido invalida o
+        código anterior. A resposta é a mesma, exista a conta ou não.
+      security: []
+      requestBody:
+        description: E-mail que vai receber o código
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PedidoCodigo" }
+            example: { email: pessoa@example.com }
+      responses:
+        "202":
+          description: Pedido aceito
+        "422": { $ref: "#/components/responses/Invalido" }
+        "429": { $ref: "#/components/responses/MuitosPedidos" }
+
+  /api/auth/sessao:
+    post:
+      tags: [login]
+      operationId: entrar
+      summary: Entra com o código
+      description: |
+        Troca o código por uma sessão do aparelho e cria a conta se ela não existir. O
+        código serve uma vez e aceita até 5 tentativas.
+      security: []
+      requestBody:
+        description: Código recebido e dados do aparelho
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PedidoSessao" }
+            example:
+              email: pessoa@example.com
+              codigo: "042917"
+              aparelho: { nome: Celular, plataforma: android }
+      responses:
+        "200":
+          description: Sessão criada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sessao" }
+              example:
+                token: token-de-exemplo
+                conta_criada: true
+                aparelho_id: 0198f3a0-0000-7000-8000-000000000001
+        "401":
+          description: Código errado, vencido ou já usado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erro" }
+              example: { codigo: codigo_invalido, mensagem: Código errado ou vencido }
+        "422": { $ref: "#/components/responses/Invalido" }
+        "429": { $ref: "#/components/responses/MuitosPedidos" }
+    delete:
+      tags: [login]
+      operationId: sair
+      summary: Sai da conta neste aparelho
+      description: Encerra a sessão atual. Os dados guardados no aparelho continuam nele.
+      responses:
+        "204":
+          description: Sessão encerrada
+        "401": { $ref: "#/components/responses/SemSessao" }
+
+  /api/conta:
+    get:
+      tags: [conta]
+      operationId: verConta
+      summary: Mostra a conta
+      description: Devolve a conta da sessão atual.
+      responses:
+        "200":
+          description: Conta atual
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Conta" }
+              example:
+                email: pessoa@example.com
+                criada_em: "2027-01-01T12:00:00Z"
+        "401": { $ref: "#/components/responses/SemSessao" }
+    delete:
+      tags: [conta]
+      operationId: excluirConta
+      summary: Exclui a conta
+      description: |
+        Apaga da API, sem volta, a conta, os objetivos, os lembretes e as sessões. Os dados
+        guardados nos aparelhos continuam neles.
+      responses:
+        "204":
+          description: Conta excluída
+        "401": { $ref: "#/components/responses/SemSessao" }
+
+  /api/conta/aparelhos:
+    get:
+      tags: [conta]
+      operationId: listarAparelhos
+      summary: Lista os aparelhos
+      description: Devolve os aparelhos conectados à conta.
+      responses:
+        "200":
+          description: Aparelhos conectados
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ListaAparelhos" }
+              example:
+                aparelhos:
+                  - id: 0198f3a0-0000-7000-8000-000000000001
+                    nome: Celular
+                    plataforma: android
+                    atual: true
+                    usado_em: "2027-01-01T12:00:00Z"
+        "401": { $ref: "#/components/responses/SemSessao" }
+
+  /api/conta/aparelhos/{id}:
+    delete:
+      tags: [conta]
+      operationId: desconectarAparelho
+      summary: Desconecta um aparelho
+      description: Encerra a sessão do aparelho escolhido.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador do aparelho
+          schema: { $ref: "#/components/schemas/Id" }
+          example: 0198f3a0-0000-7000-8000-000000000001
+      responses:
+        "204":
+          description: Aparelho desconectado
+        "401": { $ref: "#/components/responses/SemSessao" }
+        "404":
+          description: Aparelho não encontrado nesta conta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erro" }
+              example: { codigo: nao_encontrado, mensagem: Aparelho não encontrado }
+
+  /api/sincronizacao:
+    post:
+      tags: [sincronizacao]
+      operationId: sincronizar
+      summary: Envia e recebe mudanças
+      description: |
+        Grava as mudanças do aparelho e devolve tudo o que mudou na conta depois de `desde`,
+        inclusive o que acabou de ser enviado, já com a nova revisão.
+
+        - As mudanças são gravadas todas juntas ou nenhuma.
+        - Vale a última alteração que chegou à API. Reenviar um item igual ao gravado não
+          cria outra revisão.
+        - Excluir um objetivo exclui também os lembretes dele.
+        - Se `tem_mais` for verdadeiro, o app repete a chamada com a `revisao` recebida em
+          `desde` e sem mudanças, até receber tudo.
+      requestBody:
+        description: Mudanças do aparelho
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PedidoSincronizacao" }
+            example:
+              desde: 0
+              objetivos:
+                - id: 0198f3a0-0000-7000-8000-000000000002
+                  titulo: Ler 2 livros
+                  descricao: ""
+                  mes: 3
+                  status: pendente
+                  ordem: 0
+                  excluido: false
+              lembretes: []
+      responses:
+        "200":
+          description: Mudanças gravadas e recebidas
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RespostaSincronizacao" }
+              example:
+                revisao: 1
+                tem_mais: false
+                objetivos:
+                  - id: 0198f3a0-0000-7000-8000-000000000002
+                    titulo: Ler 2 livros
+                    descricao: ""
+                    mes: 3
+                    status: pendente
+                    ordem: 0
+                    excluido: false
+                    revisao: 1
+                lembretes: []
+        "401": { $ref: "#/components/responses/SemSessao" }
+        "422": { $ref: "#/components/responses/Invalido" }
+
+components:
+  securitySchemes:
+    sessao:
+      type: http
+      scheme: bearer
+      description: Token recebido ao entrar com o código
+
+  responses:
+    SemSessao:
+      description: Sessão ausente, encerrada ou inválida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+          example: { codigo: sem_sessao, mensagem: Entre na conta para continuar }
+    Invalido:
+      description: Dados inválidos; nada foi gravado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+          example: { codigo: dados_invalidos, mensagem: O mês deve ser de 1 a 12 }
+    MuitosPedidos:
+      description: Limite de pedidos atingido
+      headers:
+        Retry-After:
+          description: Segundos até poder tentar de novo
+          schema: { type: integer, format: int32, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+          example: { codigo: muitos_pedidos, mensagem: Aguarde para tentar de novo }
+    Indisponivel:
+      description: A API não consegue usar o banco
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+          example: { codigo: indisponivel, mensagem: Serviço indisponível }
+
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      description: UUID. O de objetivos e lembretes é gerado no aparelho.
+      example: 0198f3a0-0000-7000-8000-000000000001
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      description: Endereço de e-mail
+      example: pessoa@example.com
+    Revisao:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Número que cresce a cada mudança gravada na conta
+      example: 1
+
+    Saude:
+      type: object
+      description: Situação da API
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+          description: Sempre `ok` quando a API está no ar
+          example: ok
+
+    Erro:
+      type: object
+      description: Erro devolvido pela API
+      required: [codigo, mensagem]
+      properties:
+        codigo:
+          type: string
+          description: Identificador estável, para o app decidir o que fazer
+          example: dados_invalidos
+        mensagem:
+          type: string
+          description: Explicação em português
+          example: O mês deve ser de 1 a 12
+
+    PedidoCodigo:
+      type: object
+      description: E-mail que vai receber o código
+      required: [email]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+
+    PedidoSessao:
+      type: object
+      description: Código recebido e dados do aparelho
+      required: [email, codigo, aparelho]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        codigo:
+          type: string
+          pattern: "^[0-9]{6}$"
+          description: Texto, e não número, para manter os zeros à esquerda
+          example: "042917"
+        aparelho: { $ref: "#/components/schemas/NovoAparelho" }
+
+    Plataforma:
+      type: string
+      enum: [android, windows, linux]
+      description: Sistema do aparelho
+      example: android
+
+    NovoAparelho:
+      type: object
+      description: Aparelho que está entrando na conta
+      required: [nome, plataforma]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Nome mostrado na lista de aparelhos
+          example: Celular
+        plataforma: { $ref: "#/components/schemas/Plataforma" }
+
+    Sessao:
+      type: object
+      description: Sessão do aparelho
+      required: [token, conta_criada, aparelho_id]
+      properties:
+        token:
+          type: string
+          description: Guardar no cofre do sistema; a API não o mostra de novo
+          example: token-de-exemplo
+        conta_criada:
+          type: boolean
+          description: Verdadeiro se a conta foi criada agora
+          example: true
+        aparelho_id: { $ref: "#/components/schemas/Id" }
+
+    Conta:
+      type: object
+      description: Conta da pessoa
+      required: [email, criada_em]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        criada_em:
+          type: string
+          format: date-time
+          description: Quando a conta foi criada
+          example: "2027-01-01T12:00:00Z"
+
+    Aparelho:
+      type: object
+      description: Aparelho conectado à conta
+      required: [id, nome, plataforma, atual, usado_em]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        nome:
+          type: string
+          description: Nome do aparelho
+          example: Celular
+        plataforma: { $ref: "#/components/schemas/Plataforma" }
+        atual:
+          type: boolean
+          description: Verdadeiro para o aparelho que fez a chamada
+          example: true
+        usado_em:
+          type: string
+          format: date-time
+          description: Último uso da sessão
+          example: "2027-01-01T12:00:00Z"
+
+    ListaAparelhos:
+      type: object
+      description: Aparelhos conectados
+      required: [aparelhos]
+      properties:
+        aparelhos:
+          type: array
+          maxItems: 100
+          description: Aparelhos conectados à conta
+          example: []
+          items: { $ref: "#/components/schemas/Aparelho" }
+
+    StatusObjetivo:
+      type: string
+      enum: [pendente, em_andamento, concluido]
+      description: Situação do objetivo
+      example: pendente
+
+    Repeticao:
+      type: string
+      enum: [nenhuma, diaria, semanal, mensal]
+      description: Com que frequência o lembrete se repete
+      example: nenhuma
+
+    Objetivo:
+      type: object
+      description: Objetivo de um mês de 2027
+      required: [id, titulo, descricao, mes, status, ordem, excluido]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        titulo:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Título do objetivo
+          example: Ler 2 livros
+        descricao:
+          type: string
+          maxLength: 5000
+          description: Detalhes; vazio quando não há
+          example: ""
+        mes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 12
+          description: Mês de 2027
+          example: 3
+        status: { $ref: "#/components/schemas/StatusObjetivo" }
+        ordem:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Posição dentro do mês
+          example: 0
+        excluido:
+          type: boolean
+          description: Marca de exclusão, para o item não reaparecer por outro aparelho
+          example: false
+        revisao:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          description: Revisão em que o item mudou. Só vem nas respostas
+          example: 1
+
+    Lembrete:
+      type: object
+      description: Aviso de um objetivo
+      required: [id, objetivo_id, data_hora, repeticao, ativo, excluido]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        objetivo_id: { $ref: "#/components/schemas/Id" }
+        data_hora:
+          type: string
+          pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$"
+          description: |
+            Data e hora locais, sem fuso. Um lembrete das 9h toca às 9h do lugar onde o
+            aparelho estiver.
+          example: "2027-03-10T09:00"
+        repeticao: { $ref: "#/components/schemas/Repeticao" }
+        ativo:
+          type: boolean
+          description: Falso desliga o aviso sem excluir o lembrete
+          example: true
+        excluido:
+          type: boolean
+          description: Marca de exclusão, para o item não reaparecer por outro aparelho
+          example: false
+        revisao:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          description: Revisão em que o item mudou. Só vem nas respostas
+          example: 1
+
+    PedidoSincronizacao:
+      type: object
+      description: Mudanças do aparelho e a última revisão que ele recebeu
+      required: [desde, objetivos, lembretes]
+      properties:
+        desde: { $ref: "#/components/schemas/Revisao" }
+        objetivos:
+          type: array
+          maxItems: 500
+          description: Objetivos mudados no aparelho
+          example: []
+          items: { $ref: "#/components/schemas/Objetivo" }
+        lembretes:
+          type: array
+          maxItems: 500
+          description: Lembretes mudados no aparelho
+          example: []
+          items: { $ref: "#/components/schemas/Lembrete" }
+
+    RespostaSincronizacao:
+      type: object
+      description: Mudanças da conta, em ordem de revisão
+      required: [revisao, tem_mais, objetivos, lembretes]
+      properties:
+        revisao: { $ref: "#/components/schemas/Revisao" }
+        tem_mais:
+          type: boolean
+          description: Verdadeiro se ainda há mudanças a receber
+          example: false
+        objetivos:
+          type: array
+          maxItems: 500
+          description: Objetivos que mudaram, inclusive os excluídos
+          example: []
+          items: { $ref: "#/components/schemas/Objetivo" }
+        lembretes:
+          type: array
+          maxItems: 500
+          description: Lembretes que mudaram, inclusive os excluídos
+          example: []
+          items: { $ref: "#/components/schemas/Lembrete" }

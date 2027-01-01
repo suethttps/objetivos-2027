@@ -1,0 +1,5 @@
+# Regras do vacuum para o contrato: as recomendadas, menos as que não servem aqui.
+extends: [[vacuum:oas, recommended]]
+rules:
+  camel-case-properties: off # o contrato usa snake_case
+  description-duplication: off # campos iguais têm a mesma descrição
