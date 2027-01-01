@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <RootNamespace>Objetivos.App</RootNamespace>
+    <AssemblyName>Objetivos2027</AssemblyName>
+    <AssemblyTitle>Objetivos 2027</AssemblyTitle>
+    <Product>Objetivos 2027</Product>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting> <!-- permite compilar no WSL -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained> <!-- não exige .NET instalado no Windows -->
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn> <!-- ThemeMode, o visual do Windows 11, ainda é marcado como experimental -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Nucleo/Nucleo.csproj" />
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
+  </ItemGroup>
+</Project>

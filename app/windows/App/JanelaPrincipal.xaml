@@ -1,0 +1,218 @@
+<Window x:Class="Objetivos.App.JanelaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Objetivos.App"
+        Title="Objetivos 2027" Width="1280" Height="800" MinWidth="780" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Lateral}" PreviewKeyDown="Tecla">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Estilos.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <FontFamily x:Key="Mao">Segoe Print</FontFamily>
+      <!-- o nome de cada página; em janela estreita, é por ele que se troca de página -->
+      <Style x:Key="NomePagina" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border Background="Transparent">
+                <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe Print" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"
+                           Margin="{TemplateBinding Padding}" Foreground="{DynamicResource Tinta}" />
+              </Border>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="208" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+
+    <DockPanel Margin="12,6,0,10">
+      <Button x:Name="BotaoConta" AutomationProperties.Name="Conta" DockPanel.Dock="Bottom" Click="AbrirConta" Margin="0,8,12,0" Cursor="Hand">
+        <Button.Template>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Fundo" Background="Transparent" CornerRadius="8" Padding="10,7">
+              <ContentPresenter />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource Linha}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Button.Template>
+        <StackPanel>
+          <TextBlock x:Name="TextoConta" FontSize="12.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Tinta}" />
+          <TextBlock x:Name="TextoSituacao" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Suave}" />
+        </StackPanel>
+      </Button>
+      <ListBox x:Name="ListaMeses" SelectionChanged="MudouMes" BorderThickness="0" Background="Transparent" Padding="0"
+               HorizontalContentAlignment="Stretch" AutomationProperties.Name="Meses"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Tinta}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                  <Grid Height="45">
+                    <Border x:Name="Fundo" Background="{Binding Cor}" CornerRadius="9,0,0,9" Opacity="0" />
+                    <DockPanel Margin="11,0,12,0">
+                      <Ellipse x:Name="Ponto" Width="10" Height="10" Fill="{Binding Cor}" Margin="0,0,11,0" />
+                      <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Riscos}" VerticalAlignment="Center" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Rectangle Width="2" Height="14" RadiusX="1" RadiusY="1" Margin="3,0,0,0" Opacity="{Binding Mode=OneWay}"
+                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
+                              <Rectangle.RenderTransform><RotateTransform Angle="8" CenterX="1" CenterY="7" /></Rectangle.RenderTransform>
+                            </Rectangle>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="{Binding Nome}" FontSize="16" VerticalAlignment="Center" />
+                    </DockPanel>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="Fundo" Property="Opacity" Value="0.25" />
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="Fundo" Property="Opacity" Value="1" />
+                      <Setter TargetName="Ponto" Property="Fill" Value="{DynamicResource Caneta}" />
+                      <Setter Property="Foreground" Value="{DynamicResource Caneta}" />
+                      <Setter Property="FontWeight" Value="SemiBold" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+    </DockPanel>
+
+    <Grid Grid.Column="1" Background="{DynamicResource Papel}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="148" />
+        <RowDefinition Height="12" />
+        <RowDefinition Height="42" />
+        <RowDefinition />
+        <RowDefinition Height="44" />
+      </Grid.RowDefinitions>
+
+      <Grid Background="{DynamicResource Mes}" ClipToBounds="True">
+        <Image x:Name="Desenho" Width="260" Height="148" HorizontalAlignment="Right" Margin="0,0,20,0" Stretch="Uniform" />
+        <StackPanel VerticalAlignment="Bottom" Margin="60,0,0,13">
+          <TextBlock x:Name="TituloMes" FontFamily="{StaticResource Mao}" FontWeight="Bold" FontSize="46" LineHeight="62"
+                     LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource Caneta}" AutomationProperties.HeadingLevel="Level1" />
+          <TextBlock x:Name="ResumoMes" FontSize="14" Foreground="{DynamicResource Caneta}" Margin="2,4,0,0" />
+        </StackPanel>
+      </Grid>
+
+      <!-- os furos da folha -->
+      <Rectangle Grid.Row="1">
+        <Rectangle.Fill>
+          <DrawingBrush TileMode="Tile" Viewport="0,0,18,12" ViewportUnits="Absolute" Viewbox="0,0,18,12" ViewboxUnits="Absolute">
+            <DrawingBrush.Drawing>
+              <GeometryDrawing Brush="{DynamicResource Lateral}">
+                <GeometryDrawing.Geometry><EllipseGeometry Center="9,6" RadiusX="3.3" RadiusY="3.3" /></GeometryDrawing.Geometry>
+              </GeometryDrawing>
+            </DrawingBrush.Drawing>
+          </DrawingBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition />
+          <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Button x:Name="NomeObjetivos" Content="Objetivos do mês" Style="{StaticResource NomePagina}" Padding="60,0,0,0" Click="AbrirObjetivos" />
+        <Button x:Name="NomeDiario" Grid.Column="1" Content="O que eu fiz" Style="{StaticResource NomePagina}" Padding="24,0,0,0" Click="AbrirDiario" />
+      </Grid>
+
+      <Grid x:Name="Paginas" Grid.Row="3" SizeChanged="MudouLargura">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition x:Name="ColunaObjetivos" />
+          <ColumnDefinition x:Name="ColunaDiario" />
+        </Grid.ColumnDefinitions>
+        <Grid x:Name="PaginaObjetivos">
+          <ScrollViewer x:Name="Rolagem" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <l:Pauta Cor="{DynamicResource Linha}" CorMargem="{DynamicResource Mes}" MouseLeftButtonDown="ClicouNaFolha" Cursor="IBeam"
+                     MinHeight="{Binding ViewportHeight, ElementName=Rolagem}">
+              <!-- a sobra embaixo deixa a última linha passar do post-it -->
+              <StackPanel x:Name="Folha" Margin="0,0,0,136" VerticalAlignment="Top" />
+            </l:Pauta>
+          </ScrollViewer>
+
+          <Button x:Name="PostIt" Click="AbrirPostIt" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,10"
+                  Width="184" Cursor="Hand" AutomationProperties.Name="Próximo lembrete">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="Papelzinho" Background="#FFE66B" CornerRadius="1,1,24,1" Padding="16,14,16,16" RenderTransformOrigin="0.5,0.5">
+                  <Border.RenderTransform><RotateTransform Angle="-2.2" /></Border.RenderTransform>
+                  <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="5" Direction="270" Opacity="0.32" /></Border.Effect>
+                  <ContentPresenter />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Papelzinho" Property="RenderTransform"><Setter.Value><RotateTransform Angle="0" /></Setter.Value></Setter>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+            <StackPanel>
+              <TextBlock x:Name="PostItQuando" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Caneta}" Margin="0,0,0,3" />
+              <TextBlock x:Name="PostItTexto" FontFamily="{StaticResource Mao}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" MaxHeight="76"
+                         TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Caneta}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <ScrollViewer x:Name="RolagemDiario" Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <l:Pauta Cor="{DynamicResource Linha}" CorMargem="{DynamicResource Mes}" Margem="81" VerticalAlignment="Top">
+            <StackPanel x:Name="Diario" />
+          </l:Pauta>
+        </ScrollViewer>
+        <!-- a dobra do caderno -->
+        <Rectangle x:Name="Dobra" Width="22" HorizontalAlignment="Right" Margin="0,0,-11,0" Panel.ZIndex="1" IsHitTestVisible="False">
+          <Rectangle.Fill>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+              <GradientStop Color="#00000000" Offset="0" />
+              <GradientStop Color="#1E000000" Offset="0.5" />
+              <GradientStop Color="#00000000" Offset="1" />
+            </LinearGradientBrush>
+          </Rectangle.Fill>
+        </Rectangle>
+      </Grid>
+
+      <Border x:Name="CaixaDica" Grid.Row="4" Margin="58,4,16,8" Padding="10,4" CornerRadius="6" HorizontalAlignment="Left" VerticalAlignment="Center">
+        <TextBlock x:Name="Dica" FontSize="13" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+      </Border>
+
+      <Border x:Name="CaixaDesfazer" Grid.Row="3" Grid.RowSpan="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+              Margin="0,0,0,12" Padding="16,9,10,9" CornerRadius="8" Background="{DynamicResource Tinta}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="TextoDesfazer" Foreground="{DynamicResource Papel}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+          <Button Click="Desfazer" Cursor="Hand" Margin="10,0,0,0">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border Background="Transparent" Padding="6,2">
+                  <TextBlock Text="Desfazer" FontWeight="SemiBold" TextDecorations="Underline" Foreground="{DynamicResource Papel}" />
+                </Border>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
