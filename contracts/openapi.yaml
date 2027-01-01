@@ -25,7 +25,7 @@ tags:
   - name: conta
     description: Conta e aparelhos conectados
   - name: sincronizacao
-    description: Objetivos e lembretes
+    description: Objetivos, lembretes e diário
 security:
   - sessao: []
 
@@ -38,6 +38,7 @@ paths:
       description: Informa se a API está no ar e consegue usar o banco.
       security: []
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "200":
           description: API no ar
           content:
@@ -53,7 +54,8 @@ paths:
       summary: Pede o código de login
       description: |
         Envia um código de 6 dígitos, válido por 10 minutos. Um novo pedido invalida o
-        código anterior. A resposta é a mesma, exista a conta ou não.
+        código anterior. A resposta é a mesma, exista a conta ou não. São até 5 pedidos por
+        hora para cada e-mail e 30 para cada endereço de origem.
       security: []
       requestBody:
         description: E-mail que vai receber o código
@@ -63,10 +65,17 @@ paths:
             schema: { $ref: "#/components/schemas/PedidoCodigo" }
             example: { email: pessoa@example.com }
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "202":
           description: Pedido aceito
         "422": { $ref: "#/components/responses/Invalido" }
         "429": { $ref: "#/components/responses/MuitosPedidos" }
+        "503":
+          description: Não foi possível enviar o e-mail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erro" }
+              example: { codigo: indisponivel, mensagem: Serviço indisponível }
 
   /api/auth/sessao:
     post:
@@ -88,6 +97,7 @@ paths:
               codigo: "042917"
               aparelho: { nome: Celular, plataforma: android }
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "200":
           description: Sessão criada
           content:
@@ -104,13 +114,13 @@ paths:
               schema: { $ref: "#/components/schemas/Erro" }
               example: { codigo: codigo_invalido, mensagem: Código errado ou vencido }
         "422": { $ref: "#/components/responses/Invalido" }
-        "429": { $ref: "#/components/responses/MuitosPedidos" }
     delete:
       tags: [login]
       operationId: sair
       summary: Sai da conta neste aparelho
       description: Encerra a sessão atual. Os dados guardados no aparelho continuam nele.
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "204":
           description: Sessão encerrada
         "401": { $ref: "#/components/responses/SemSessao" }
@@ -122,6 +132,7 @@ paths:
       summary: Mostra a conta
       description: Devolve a conta da sessão atual.
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "200":
           description: Conta atual
           content:
@@ -136,9 +147,10 @@ paths:
       operationId: excluirConta
       summary: Exclui a conta
       description: |
-        Apaga da API, sem volta, a conta, os objetivos, os lembretes e as sessões. Os dados
-        guardados nos aparelhos continuam neles.
+        Apaga da API, sem volta, a conta, os objetivos, os lembretes, o diário e as sessões. Os
+        dados guardados nos aparelhos continuam neles.
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "204":
           description: Conta excluída
         "401": { $ref: "#/components/responses/SemSessao" }
@@ -150,6 +162,7 @@ paths:
       summary: Lista os aparelhos
       description: Devolve os aparelhos conectados à conta.
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "200":
           description: Aparelhos conectados
           content:
@@ -178,6 +191,7 @@ paths:
           schema: { $ref: "#/components/schemas/Id" }
           example: 0198f3a0-0000-7000-8000-000000000001
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "204":
           description: Aparelho desconectado
         "401": { $ref: "#/components/responses/SemSessao" }
@@ -201,8 +215,14 @@ paths:
         - Vale a última alteração que chegou à API. Reenviar um item igual ao gravado não
           cria outra revisão.
         - Excluir um objetivo exclui também os lembretes dele.
+        - O diário tem um texto por dia, e a data identifica o dia. Texto vazio apaga o que
+          estava escrito.
         - Se `tem_mais` for verdadeiro, o app repete a chamada com a `revisao` recebida em
-          `desde` e sem mudanças, até receber tudo.
+          `desde` e sem mudanças, até receber tudo. Um lembrete pode chegar antes do objetivo
+          dele, em outra página.
+        - Um lembrete enviado para um objetivo já excluído volta excluído.
+        - O erro `revisao_desconhecida` (422) indica que `desde` não existe na conta: o app
+          deve recomeçar de 0.
       requestBody:
         description: Mudanças do aparelho
         required: true
@@ -220,14 +240,18 @@ paths:
                   ordem: 0
                   excluido: false
               lembretes: []
+              dias:
+                - data: "2027-03-10"
+                  texto: Li 20 páginas
       responses:
+        default: { $ref: "#/components/responses/ErroInterno" }
         "200":
           description: Mudanças gravadas e recebidas
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RespostaSincronizacao" }
               example:
-                revisao: 1
+                revisao: 2
                 tem_mais: false
                 objetivos:
                   - id: 0198f3a0-0000-7000-8000-000000000002
@@ -239,6 +263,10 @@ paths:
                     excluido: false
                     revisao: 1
                 lembretes: []
+                dias:
+                  - data: "2027-03-10"
+                    texto: Li 20 páginas
+                    revisao: 2
         "401": { $ref: "#/components/responses/SemSessao" }
         "422": { $ref: "#/components/responses/Invalido" }
 
@@ -272,6 +300,12 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Erro" }
           example: { codigo: muitos_pedidos, mensagem: Aguarde para tentar de novo }
+    ErroInterno:
+      description: Erro inesperado na API
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+          example: { codigo: erro_interno, mensagem: Erro interno }
     Indisponivel:
       description: A API não consegue usar o banco
       content:
@@ -508,10 +542,33 @@ components:
           description: Revisão em que o item mudou. Só vem nas respostas
           example: 1
 
+    Dia:
+      type: object
+      description: O que a pessoa fez em um dia de 2027
+      required: [data, texto]
+      properties:
+        data:
+          type: string
+          pattern: "^2027-[0-9]{2}-[0-9]{2}$"
+          description: Dia de 2027. Identifica o item dentro da conta
+          example: "2027-03-10"
+        texto:
+          type: string
+          maxLength: 20000
+          description: Texto livre, com quebras de linha; vazio quando não há
+          example: Li 20 páginas
+        revisao:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          description: Revisão em que o item mudou. Só vem nas respostas
+          example: 2
+
     PedidoSincronizacao:
       type: object
       description: Mudanças do aparelho e a última revisão que ele recebeu
-      required: [desde, objetivos, lembretes]
+      required: [desde, objetivos, lembretes, dias]
       properties:
         desde: { $ref: "#/components/schemas/Revisao" }
         objetivos:
@@ -526,11 +583,17 @@ components:
           description: Lembretes mudados no aparelho
           example: []
           items: { $ref: "#/components/schemas/Lembrete" }
+        dias:
+          type: array
+          maxItems: 500
+          description: Dias do diário mudados no aparelho
+          example: []
+          items: { $ref: "#/components/schemas/Dia" }
 
     RespostaSincronizacao:
       type: object
       description: Mudanças da conta, em ordem de revisão
-      required: [revisao, tem_mais, objetivos, lembretes]
+      required: [revisao, tem_mais, objetivos, lembretes, dias]
       properties:
         revisao: { $ref: "#/components/schemas/Revisao" }
         tem_mais:
@@ -549,3 +612,9 @@ components:
           description: Lembretes que mudaram, inclusive os excluídos
           example: []
           items: { $ref: "#/components/schemas/Lembrete" }
+        dias:
+          type: array
+          maxItems: 500
+          description: Dias do diário que mudaram
+          example: []
+          items: { $ref: "#/components/schemas/Dia" }
