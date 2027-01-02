@@ -1,0 +1,53 @@
+<Window x:Class="Objetivos.App.DialogoConta"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Conta" Width="460" SizeToContent="Height" MaxHeight="640" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Papel}">
+  <StackPanel Margin="24,16,24,22">
+    <StackPanel x:Name="PassoEmail">
+      <TextBlock TextWrapping="Wrap" Text="A conta é opcional e serve para ver os mesmos objetivos em todos os seus aparelhos. Não tem senha: você recebe um código por e-mail." />
+      <Label Target="{Binding ElementName=CampoEmail}" Padding="0,14,0,4">E-mail</Label>
+      <TextBox x:Name="CampoEmail" MaxLength="254" />
+      <Button x:Name="BotaoEmail" Content="Receber código" Click="PedirCodigo" Margin="0,14,0,0" HorizontalAlignment="Right" Style="{DynamicResource AccentButtonStyle}" />
+    </StackPanel>
+
+    <StackPanel x:Name="PassoCodigo">
+      <TextBlock x:Name="TextoCodigo" TextWrapping="Wrap" />
+      <Label Target="{Binding ElementName=CampoCodigo}" Padding="0,14,0,4">Código de 6 dígitos</Label>
+      <TextBox x:Name="CampoCodigo" FontSize="20" MaxLength="10" Width="160" HorizontalAlignment="Left" />
+      <DockPanel Margin="0,14,0,0" LastChildFill="False">
+        <Button x:Name="BotaoCodigo" DockPanel.Dock="Right" Content="Entrar" Click="Entrar" MinWidth="90" Style="{DynamicResource AccentButtonStyle}" />
+        <Button DockPanel.Dock="Right" Content="Usar outro e-mail" Click="VoltarAoEmail" Margin="0,0,8,0" />
+      </DockPanel>
+    </StackPanel>
+
+    <StackPanel x:Name="PassoConta">
+      <TextBlock x:Name="TextoEmail" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+      <TextBlock x:Name="TextoSituacao" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="Aparelhos conectados" FontWeight="SemiBold" Margin="0,18,0,6" />
+      <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ItemsControl x:Name="ListaAparelhos" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Content="Desconectar" Click="Desconectar" Visibility="{Binding VerBotao}" />
+                <StackPanel>
+                  <TextBlock Text="{Binding Nome}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Detalhe}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <WrapPanel Margin="0,14,0,0">
+        <Button Content="Sincronizar agora" Click="SincronizarAgora" Margin="0,0,8,8" />
+        <Button Content="Sair" Click="Sair" Margin="0,0,8,8" />
+        <Button Content="Excluir conta" Click="ExcluirConta" Margin="0,0,0,8" />
+      </WrapPanel>
+    </StackPanel>
+
+    <TextBlock x:Name="Erro" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+    <Button IsCancel="True" Width="0" Height="0" Opacity="0" Focusable="False" />
+  </StackPanel>
+</Window>

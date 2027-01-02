@@ -4,3 +4,10 @@
 # Referências locais para a IA. Só a pasta é versionada.
 refs/*
 !refs/.gitkeep
+
+# Saída do cargo
+target/
+
+# Saída do .NET
+bin/
+obj/

@@ -18,9 +18,13 @@ Se a conta não existir, ela é criada ao confirmar o código.
 ## Regras
 
 - O código vale 10 minutos, serve uma vez e aceita até 5 tentativas.
-- Há limite de envios por e-mail e por endereço IP.
+- Por hora, são até 5 envios para cada e-mail e 30 para cada endereço IP (no IPv6, cada
+  rede /64).
 - A resposta ao pedido de código é a mesma, exista a conta ou não.
-- A API guarda só o hash do código e da sessão.
+- A API guarda só o hash da sessão e um HMAC do código, feito com a chave
+  `SEGREDO_CODIGOS`.
+- A sessão não vence. Cada conta tem até 100 aparelhos; depois disso, sai o que não é
+  usado há mais tempo.
 - A pessoa pode desconectar um aparelho ou excluir a conta e os dados dela.
 
 ## Onde cada app guarda a sessão
