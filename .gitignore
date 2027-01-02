@@ -11,3 +11,9 @@ target/
 # Saída do .NET
 bin/
 obj/
+
+# Saída do Gradle e do Kotlin
+app/android/**/build/
+.gradle/
+.kotlin/
+local.properties
