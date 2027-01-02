@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["api/back", "crates/core"]
+members = ["api/back", "app/linux/nucleo", "crates/core"]
 
 [workspace.package]
 version = "0.1.0"
