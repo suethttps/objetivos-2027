@@ -20,7 +20,10 @@ async fn main() -> anyhow::Result<()> {
         .connect(&c.database_url)
         .await
         .context("não foi possível conectar ao Postgres")?;
-    sqlx::migrate!()
+    // uma versão anterior, ao voltar atrás, encontra migrações que ainda não conhecia
+    let mut migracoes = sqlx::migrate!();
+    migracoes
+        .set_ignore_missing(true)
         .run(&banco)
         .await
         .context("falha nas migrações")?;

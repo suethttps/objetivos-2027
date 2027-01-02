@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Objetivos 2027
+Comment=Caderno de objetivos por mês, com lembretes e diário
+Exec=objetivos2027
+Icon=objetivos2027
+Terminal=false
+Categories=Office;Utility;
+Keywords=metas;objetivos;lembretes;diário;
+StartupNotify=true

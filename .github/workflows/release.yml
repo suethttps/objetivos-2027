@@ -1,0 +1,122 @@
+# Gera os instaladores. Com uma tag como v1.2.3, publica em Releases. Veja docs/entrega.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request: # só confere se os pacotes saem, sem publicar
+    paths:
+      - .github/workflows/release.yml
+      - scripts/pacotes.sh
+      - app/linux/pacote/**
+      - app/windows/instalador.nsi
+      - app/android/app/build.gradle.kts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  # v1.2.3 vira 1.2.3; em um PR, um número qualquer
+  VERSAO_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.1' }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04 # a versão mais antiga com o GTK que o app usa
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev dpkg-dev desktop-file-utils
+      - run: desktop-file-validate app/linux/pacote/objetivos2027.desktop
+      - run: mise exec -- ./scripts/pacotes.sh deb "${VERSAO_TAG#v}"
+      - name: Instalar e abrir o pacote
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          objetivos2027 --help
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: dist/, if-no-files-found: error }
+
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: mise exec -- ./scripts/pacotes.sh exe "${VERSAO_TAG#v}"
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: dist/, if-no-files-found: error }
+
+  # Instala e desinstala em um Windows de verdade
+  windows-instalar:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: windows }
+      - shell: pwsh
+        run: |
+          $pasta = "$env:LOCALAPPDATA\Programs\Objetivos2027"
+          Start-Process (Get-Item *.exe).FullName /S -Wait
+          $app = Start-Process "$pasta\Objetivos2027.exe" -PassThru
+          Start-Sleep 10
+          if ($app.HasExited) { throw "o app fechou sozinho, com código $($app.ExitCode)" }
+          # _?= faz o desinstalador esperar terminar
+          Start-Process "$pasta\Desinstalar.exe" "/S _?=$pasta" -Wait
+          if (Test-Path "$pasta\Objetivos2027.exe") { throw "o programa continua instalado" }
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.ref_type == 'tag' && 'lancamento' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - name: Preparar a chave que assina o APK
+        if: github.ref_type == 'tag'
+        env:
+          CHAVE: ${{ secrets.ANDROID_CHAVE_BASE64 }}
+        run: |
+          test -n "$CHAVE"
+          umask 077
+          printf '%s' "$CHAVE" | base64 -d > "$RUNNER_TEMP/chave.jks"
+          echo "ANDROID_CHAVE=$RUNNER_TEMP/chave.jks" >> "$GITHUB_ENV"
+      - run: mise exec -- ./scripts/pacotes.sh apk "${VERSAO_TAG#v}"
+        env:
+          ANDROID_CHAVE_SENHA: ${{ secrets.ANDROID_CHAVE_SENHA }}
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: dist/, if-no-files-found: error }
+
+  publicar:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows, windows-instalar, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: dist, merge-multiple: true }
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+          cat > ../notas.md <<'NOTAS'
+          ## Qual arquivo baixar
+
+          | Sistema | Arquivo | Como instalar |
+          |---|---|---|
+          | Windows 10 e 11 | `windows-instalador.exe` | Abra o arquivo. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo** |
+          | Android 8 ou mais novo | `android.apk` | Abra no celular e permita instalar deste navegador |
+          | Ubuntu 24.04, Debian 13 ou mais novos | `linux-amd64.deb` | `sudo apt install ./arquivo.deb` |
+
+          O app funciona sem conta e sem internet.
+          NOTAS
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --title "Objetivos 2027 ${GITHUB_REF_NAME#v}" \
+            --notes-file ../notas.md --generate-notes ./*

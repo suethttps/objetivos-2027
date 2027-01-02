@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.4" android:scaleY="0.4" android:translateX="2.80" android:translateY="2.80">
+      <group android:pivotX="128" android:pivotY="128" android:rotation="-6">
+        <path android:pathData="M64,22h128a18,18 0 0 1 18,18v170a18,18 0 0 1 -18,18h-128a18,18 0 0 1 -18,-18v-170a18,18 0 0 1 18,-18z" android:strokeColor="#FF211E1A" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M92,134l28,30 50,-62" android:strokeColor="#FF211E1A" android:strokeWidth="20" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24,70h42" android:strokeColor="#FF211E1A" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24,125h42" android:strokeColor="#FF211E1A" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24,180h42" android:strokeColor="#FF211E1A" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" />
+      </group>
+    </group>
+</vector>

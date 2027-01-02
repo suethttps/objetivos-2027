@@ -1,19 +1,19 @@
 # Etapas
 
-Um app por vez. O Windows e o Linux passaram na frente do Android.
+Um app por vez.
 
 - [x] **Documentação:** arquitetura e pastas
 - [x] **1. Base:** mise, Postgres e Mailpit no Docker, e contrato da API
 - [x] **2. API:** login, objetivos, lembretes e sincronização
-- [ ] **3. Android:** primeiro app completo
-- [x] **4. Windows:** C# com WPF. Falta o instalador, que fica na etapa 6
-- [x] **5. Linux:** GTK4 com Relm4. Falta o instalador, que fica na etapa 6
-- [ ] **6. Entrega:** instaladores pelo GitHub Actions e publicação da API
+- [x] **3. Android:** Kotlin com Compose. Falta testar em um celular real
+- [x] **4. Windows:** C# com WPF.
+- [x] **5. Linux:** GTK4 com Relm4.
+- [ ] **6. Entrega:** instaladores pelo GitHub Actions e publicação da API. Veja [entrega](entrega.md)
 
 ## Em aberto
 
 - Nome definitivo do projeto
 - Licença do projeto
-- Serviço de e-mail e domínio de produção
-- Onde publicar a API
+- Conta de e-mail que envia os códigos em produção
+- Cópias de segurança do banco
 - Como evitar o mesmo aviso em vários aparelhos

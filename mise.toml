@@ -1,8 +1,9 @@
 # Ferramentas, variáveis e tarefas do projeto. Veja docs/desenvolvimento.md.
-# Java entra com o app Android.
 [tools]
 rust = { version = "1.100", profile = "minimal", components = "rustfmt,clippy" }
 dotnet = "10.0.405" # app Windows
+java = "temurin-21.0.13.1+2.0.LTS" # app Android
+gradle = "9.9.4" # app Android
 watchexec = "2.9.1" # reinicia a API ao salvar
 vacuum = "0.44.0" # valida o contrato OpenAPI
 
@@ -29,6 +30,9 @@ API_ENDERECO = "127.0.0.1:8080"
 SEGREDO_CODIGOS = "so-para-desenvolvimento-troque-em-producao" # público aqui: nunca usar em produção
 RUST_LOG = "info,tower_http=debug"
 
+# SDK do Android: veja docs/desenvolvimento.md. No CI, vale o que já vem na máquina
+ANDROID_HOME = "{{ get_env(name='ANDROID_HOME', default=env.HOME ~ '/Android/Sdk') }}"
+
 # .NET no WSL: dispensa a libicu do sistema. O app no Windows não é afetado.
 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1"
 DOTNET_CLI_TELEMETRY_OPTOUT = "1"
@@ -51,6 +55,10 @@ run = "./scripts/windows-dev.sh"
 [tasks."linux:dev"]
 description = "Compila e abre o app Linux (no WSL, a janela aparece no Windows)"
 run = "cargo run -p objetivos2027 --"
+
+[tasks."android:dev"]
+description = "Compila o app Android e abre no emulador ou celular"
+run = "./scripts/android.sh dev"
 
 # ---------- Infra (Docker) ----------
 [tasks."infra:up"]
@@ -100,6 +108,15 @@ run = "cargo clippy -p objetivos2027 --all-targets -- -D warnings"
 description = "Usa o app Linux de verdade: abre uma janela por alguns segundos"
 env = { OBJETIVOS_TELA = "1", OBJETIVOS_API = "http://localhost:1" }
 run = "cargo test -p objetivos2027"
+
+[tasks."android:check"]
+description = "Compila o app Android, roda o lint e testa os dados, a sincronização e a agenda"
+dir = "app/android"
+run = "gradle :nucleo:test :app:lintDebug :app:assembleDebug"
+
+[tasks."android:tests"]
+description = "Usa o app Android de verdade, no emulador ou celular"
+run = "./scripts/android.sh testes"
 
 [tasks.check]
 description = "Formatação e lint do Rust e validação do contrato"

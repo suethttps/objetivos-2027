@@ -24,7 +24,7 @@ flowchart LR
 | `app/linux/` | App Linux |
 | `crates/core/` | Modelos e regras em Rust usados pela API e pelo app Linux |
 | `contracts/` | [Contrato OpenAPI](../contracts/openapi.yaml) da API e, depois, casos de teste comuns aos três apps |
-| `deploy/` | Publicação da API |
+| `deploy/` | Publicação da API: [entrega](entrega.md) |
 | `docs/` | Documentação |
 | `scripts/` | Scripts chamados pelas tarefas do mise |
 | `refs/` | Referências locais para assistentes de IA; o conteúdo fica fora do git |
@@ -40,8 +40,8 @@ dados e o login são próprios deste projeto.
 | Dados primeiro no aparelho | Funciona sem internet e sem conta |
 | Conta opcional | Serve só para sincronizar |
 | Conflitos resolvidos pela API | Evita repetir a regra em três linguagens |
-| Cliente C# escrito à mão | São poucas rotas; um teste confere contra a API real |
-| Cliente Kotlin gerado do OpenAPI | A confirmar na etapa do Android |
+| Clientes C# e Kotlin escritos à mão | São poucas rotas; um teste confere contra a API real |
+| Jetpack Compose no Android | Visual próprio sem depender das telas prontas do sistema |
 | WPF no Windows | Maduro e compilável no WSL |
 | Visual de caderno | Cada mês abre em duas páginas, objetivos e diário, com cor e desenho próprios. Tudo é escrito direto na linha |
 | GTK4 com Relm4 no Linux | Visual nativo e componentes prontos, como calendário |

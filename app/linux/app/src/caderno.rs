@@ -158,7 +158,7 @@ impl Component for Caderno {
                 std::process::exit(1);
             }
         };
-        let endereco = std::env::var("OBJETIVOS_API").unwrap_or_else(|_| "http://localhost:8080".into());
+        let endereco = std::env::var("OBJETIVOS_API").unwrap_or_else(|_| crate::API.into());
         let cofre = CofreLinux::abrir(&opcoes.perfil, opcoes.pasta.join("sessao"));
         let nome: String = glib::host_name().chars().take(60).collect();
         let e = enviar.clone();

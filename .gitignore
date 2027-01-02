@@ -5,9 +5,22 @@
 refs/*
 !refs/.gitkeep
 
+# Instaladores gerados
+dist/
+
+# Chaves
+*.jks
+*.keystore
+
 # Saída do cargo
 target/
 
 # Saída do .NET
 bin/
 obj/
+
+# Saída do Gradle e do Kotlin
+app/android/**/build/
+.gradle/
+.kotlin/
+local.properties

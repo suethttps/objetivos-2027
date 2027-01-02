@@ -5,7 +5,7 @@ mesmo com o app fechado.
 
 | Plataforma | Como | Atenção |
 |---|---|---|
-| Android | `AlarmManager` | Hora exata pode exigir permissão. Os alarmes precisam ser refeitos quando o aparelho reinicia |
+| Android | `AlarmManager`, só com o próximo aviso; ao tocar, ele agenda o seguinte | Sem a permissão de hora exata, que a pessoa liga na janela do objetivo, pode atrasar. É refeito quando o aparelho reinicia ou muda de hora |
 | Windows | Notificação agendada no sistema | Os que se repetem ficam agendados por 60 dias; cada abertura do app renova o prazo |
 | Linux | Temporizador do systemd chama o app com `--remind` | Exige uma sessão gráfica com serviço de notificações |
 
@@ -18,7 +18,7 @@ ponto em aberto.
 
 ## Data escrita no texto
 
-Nos apps Windows e Linux, a data escrita no título cria o lembrete, sem abrir outra janela:
+A data escrita no título cria o lembrete, sem abrir outra janela:
 
 | Texto | Lembrete |
 |---|---|
@@ -42,7 +42,8 @@ Outros lembretes do mesmo objetivo continuam possíveis pela janela de detalhes.
 ## Onde testar
 
 - **Android:** emulador no dia a dia. Celular real antes de cada versão, porque alguns
-  fabricantes atrasam apps em segundo plano.
+  fabricantes atrasam apps em segundo plano. Verificado no emulador: o aviso aparece com o app
+  fechado, e o alarme volta depois de reiniciar.
 - **Windows:** no próprio Windows. Verificado: o aviso aparece com o app fechado.
 - **Linux:** em um Linux com área de trabalho ou máquina virtual. O WSL não mostra
   notificações. Nele foi verificado, com um serviço de notificações de teste, que o systemd

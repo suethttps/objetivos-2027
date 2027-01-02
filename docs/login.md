@@ -31,11 +31,11 @@ Se a conta não existir, ela é criada ao confirmar o código.
 
 | App | Local |
 |---|---|
-| Android | Protegida por chave do Keystore |
+| Android | Arquivo cifrado com uma chave do Keystore, fora das cópias de segurança |
 | Windows | Gerenciador de Credenciais |
 | Linux | Secret Service. Sem ele, como no WSL, um arquivo que só o usuário lê |
 
 ## Envio de e-mail
 
 - **Desenvolvimento:** Mailpit no Docker, que captura as mensagens sem enviá-las.
-- **Produção:** serviço SMTP e domínio, **ainda não escolhidos**.
+- **Produção:** SMTP configurado [no servidor](entrega.md#e-mail).

@@ -1,0 +1,50 @@
+# Produção. Fica em /root/objetivos2027 no servidor, junto do deploy.sh. Veja docs/entrega.md.
+# Só a API tem porta, e só em 127.0.0.1: o nginx do servidor faz o HTTPS e repassa para ela.
+name: objetivos2027-prod
+
+x-comum: &comum
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  db:
+    <<: *comum
+    image: postgres:18-alpine
+    container_name: objetivos2027-db
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: objetivos
+      POSTGRES_USER: objetivos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U objetivos -d objetivos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *comum
+    image: ${IMAGEM:?}
+    container_name: objetivos2027-api
+    mem_limit: 256m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env.smtp # SMTP_HOST, SMTP_PORT, SMTP_TLS, SMTP_USER, SMTP_PASSWORD e MAIL_FROM
+    environment:
+      API_ENDERECO: 0.0.0.0:8080
+      DATABASE_URL: postgres://objetivos:${POSTGRES_PASSWORD:?}@db:5432/objetivos
+      SEGREDO_CODIGOS: ${SEGREDO_CODIGOS:?}
+      PROXY_CONFIAVEL: "on" # a porta só aceita o nginx do servidor, que escreve o X-Forwarded-For
+      RUST_LOG: info
+    ports:
+      - "127.0.0.1:3014:8080"
+
+volumes:
+  dados:
