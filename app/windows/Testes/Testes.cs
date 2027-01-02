@@ -306,38 +306,20 @@ public class DiarioTeste
     }
 }
 
+/// <summary>Casos que os três apps seguem, em contracts/casos.</summary>
+public static class Casos
+{
+    public static JsonElement Ler(string arquivo) =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "casos", arquivo))).RootElement;
+}
+
 public class ColagemTeste
 {
     [Fact]
-    public void Separa_a_lista_em_objetivos()
+    public void Segue_os_casos_comuns()
     {
-        var itens = Colagem.Ler("""
-              - Ler 2 livros
-                  * um por quinzena
-                  * sem pressa
-              • Correr 5 km
-
-              1. Check-up, dia 12 às 10h
-              2) 3 receitas novas
-              [x] Doar roupas
-              - [ ] Guardar 1.5 mil
-              ✅ Plantar
-              10 minutos por dia
-            """);
-        Assert.Equal([
-            new("Ler 2 livros", "um por quinzena\nsem pressa", false), new("Correr 5 km", "", false), new("Check-up, dia 12 às 10h", "", false),
-            new("3 receitas novas", "", false), new("Doar roupas", "", true), new("Guardar 1.5 mil", "", false), new("Plantar", "", true),
-            new("10 minutos por dia", "", false)], itens);
-        Assert.Empty(Colagem.Ler(" \r\n - \n"));
-    }
-
-    [Fact]
-    public void O_que_nao_cabe_no_titulo_vai_para_o_detalhe()
-    {
-        var texto = string.Join(' ', Enumerable.Repeat("palavra", 40));
-        var item = Assert.Single(Colagem.Ler(texto));
-        Assert.True(item.Titulo.Length <= Objetivo.MaxTitulo);
-        Assert.Equal(texto, $"{item.Titulo} {item.Descricao}");
+        foreach (var c in Casos.Ler("colagem.json").EnumerateArray())
+            Assert.Equal(c.GetProperty("itens").Deserialize<List<ItemColado>>(Formato.Json), Colagem.Ler(c.GetProperty("texto").GetString()!));
     }
 }
 
@@ -373,43 +355,27 @@ public class FraseTeste
     // sexta-feira
     private static readonly DateTime Agora = new(2027, 1, 1, 16, 0, 0);
 
-    [Theory]
-    [InlineData("Ler 2 livros, todo domingo às 18h", 1, "todo domingo às 18h", "2027-01-03T18:00", Repeticao.Semanal)]
-    [InlineData("Correr toda terça-feira 7:30", 1, "toda terça-feira 7:30", "2027-01-05T07:30", Repeticao.Semanal)]
-    [InlineData("Missa aos domingos, todos os sabados as 9", 1, "todos os sabados as 9", "2027-01-02T09:00", Repeticao.Semanal)]
-    [InlineData("Toda sexta 15h", 1, "Toda sexta 15h", "2027-01-08T15:00", Repeticao.Semanal)]
-    [InlineData("Toda sexta 17h", 1, "Toda sexta 17h", "2027-01-01T17:00", Repeticao.Semanal)]
-    [InlineData("Beber água todo dia 10h", 1, "todo dia 10h", "2027-01-02T10:00", Repeticao.Diaria)]
-    [InlineData("Alongar todos os dias às 7h15", 1, "todos os dias às 7h15", "2027-01-02T07:15", Repeticao.Diaria)]
-    [InlineData("Guardar dinheiro todo dia 5", 1, "todo dia 5", "2027-01-05T09:00", Repeticao.Mensal)]
-    [InlineData("Conta todo dia 31 às 8h", 4, "todo dia 31 às 8h", "2027-05-31T08:00", Repeticao.Mensal)]
-    [InlineData("Nadar toda segunda 7h", 6, "toda segunda 7h", "2027-06-07T07:00", Repeticao.Semanal)]
-    [InlineData("Check-up, dia 12 às 10h", 3, "dia 12 às 10h", "2027-03-12T10:00", Repeticao.Nenhuma)]
-    [InlineData("Viajar dia 1º", 7, "dia 1º", "2027-07-01T09:00", Repeticao.Nenhuma)]
-    [InlineData("Ligar amanhã 9h para a vó", 1, "amanhã 9h", "2027-01-02T09:00", Repeticao.Nenhuma)]
-    [InlineData("Comprar pão hoje às 18", 1, "hoje às 18", "2027-01-01T18:00", Repeticao.Nenhuma)]
-    public void Entende_a_data(string texto, int mes, string trecho, string quando, Repeticao repeticao)
+    [Fact]
+    public void Segue_os_casos_comuns()
     {
-        var f = Frase.Ler(texto, mes, Agora)!;
-        Assert.Equal((trecho, quando, repeticao), (f.Texto, Formato.Texto(f.Quando), f.Repeticao));
-        Assert.Equal(trecho, texto.Substring(f.Inicio, f.Texto.Length));
+        var casos = Casos.Ler("frases.json");
+        var agora = Formato.LerDataHora(casos.GetProperty("agora").GetString()!);
+        string Campo(JsonElement e, string nome) => e.GetProperty(nome).GetString()!;
+        foreach (var c in casos.GetProperty("entende").EnumerateArray())
+        {
+            var (texto, trecho) = (Campo(c, "texto"), Campo(c, "trecho"));
+            var f = Frase.Ler(texto, c.GetProperty("mes").GetInt32(), agora)!;
+            Assert.Equal((trecho, Campo(c, "quando"), Campo(c, "repeticao")), (f.Texto, Formato.Texto(f.Quando), Formato.Texto(f.Repeticao)));
+            Assert.Equal(trecho, texto.Substring(f.Inicio, f.Texto.Length));
+        }
+        var ignora = casos.GetProperty("ignora");
+        foreach (var t in ignora.GetProperty("textos").EnumerateArray())
+            Assert.Null(Frase.Ler(t.GetString()!, ignora.GetProperty("mes").GetInt32(), agora));
+        foreach (var c in casos.GetProperty("sem_data").EnumerateArray())
+            Assert.Equal(Campo(c, "limpo"), Frase.SemData(Campo(c, "texto")));
+        var id = casos.GetProperty("id_do_lembrete");
+        Assert.Equal(id.GetProperty("lembrete").GetGuid(), Frase.IdDoLembrete(id.GetProperty("objetivo").GetGuid()));
     }
-
-    [Theory]
-    [InlineData("Ler 2 livros")]
-    [InlineData("Pagar dia 30")]
-    [InlineData("Pagar dia 0")]
-    [InlineData("Almoçar ao meio-dia 12")]
-    [InlineData("Correr todo dia às 25h")]
-    [InlineData("Organizar toda diaria")]
-    public void Ignora_o_que_nao_e_data(string texto) => Assert.Null(Frase.Ler(texto, 2, Agora));
-
-    [Theory]
-    [InlineData("Ler 2 livros, todo domingo às 18h", "Ler 2 livros")]
-    [InlineData("Ligar amanhã 9h para a vó", "Ligar para a vó")]
-    [InlineData("Todo dia", "Todo dia")]
-    [InlineData("Ler", "Ler")]
-    public void Tira_a_data_do_aviso(string texto, string limpo) => Assert.Equal(limpo, Frase.SemData(texto));
 
     [Fact]
     public void O_lembrete_acompanha_o_texto()

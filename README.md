@@ -4,8 +4,8 @@ Aplicativo de objetivos para 2027, organizados por mês, com lembretes e diário
 nativos para Android, Windows e Linux. Funciona sem internet e sem conta; a conta é
 opcional e serve para ver os mesmos objetivos em todos os aparelhos.
 
-> **Situação:** API e app Windows funcionando em desenvolvimento. Faltam os apps Android e
-> Linux, e nada foi publicado. O nome do projeto é provisório.
+> **Situação:** API e apps Windows e Linux funcionando em desenvolvimento. Falta o app
+> Android, e nada foi publicado. O nome do projeto é provisório.
 
 | Parte | Tecnologia | Pasta |
 |---|---|---|
@@ -23,6 +23,7 @@ mise trust             # só na primeira vez
 mise install
 mise run api:dev       # sobe Postgres e Mailpit e roda a API
 mise run windows:dev   # em outro terminal: abre o app no Windows
+mise run linux:dev     # ou o app Linux, que precisa do GTK4
 ```
 
 A API fica em http://localhost:8080 e os códigos de login aparecem no Mailpit, em

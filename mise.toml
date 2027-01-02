@@ -48,6 +48,10 @@ run = "watchexec -r -w api/back -w crates/core -w Cargo.toml -- cargo run -p obj
 description = "Compila o app Windows, copia para o Windows e abre (só no WSL)"
 run = "./scripts/windows-dev.sh"
 
+[tasks."linux:dev"]
+description = "Compila e abre o app Linux (no WSL, a janela aparece no Windows)"
+run = "cargo run -p objetivos2027 --"
+
 # ---------- Infra (Docker) ----------
 [tasks."infra:up"]
 description = "Sobe Postgres e Mailpit em segundo plano"
@@ -88,12 +92,21 @@ run = "dotnet build app/windows/Objetivos.slnx"
 description = "Testa os dados, a sincronização e a agenda do app Windows"
 run = "dotnet test app/windows/Testes"
 
+[tasks."linux:check"]
+description = "Lint do app Linux (precisa do GTK4 instalado)"
+run = "cargo clippy -p objetivos2027 --all-targets -- -D warnings"
+
+[tasks."linux:tests"]
+description = "Usa o app Linux de verdade: abre uma janela por alguns segundos"
+env = { OBJETIVOS_TELA = "1", OBJETIVOS_API = "http://localhost:1" }
+run = "cargo test -p objetivos2027"
+
 [tasks.check]
 description = "Formatação e lint do Rust e validação do contrato"
 depends = ["contrato:check"]
-run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets -- -D warnings"]
+run = ["cargo fmt --all --check", "cargo clippy --workspace --exclude objetivos2027 --all-targets -- -D warnings"]
 
 [tasks.tests]
-description = "Roda os testes do Rust (cada um usa um banco temporário no Postgres)"
+description = "Roda os testes da API e dos dados do app Linux (cada um usa um banco temporário no Postgres)"
 depends = ["infra:db"]
-run = "cargo test --workspace"
+run = "cargo test --workspace --exclude objetivos2027"

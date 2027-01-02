@@ -18,7 +18,7 @@ ponto em aberto.
 
 ## Data escrita no texto
 
-No app Windows, a data escrita no título cria o lembrete, sem abrir outra janela:
+Nos apps Windows e Linux, a data escrita no título cria o lembrete, sem abrir outra janela:
 
 | Texto | Lembrete |
 |---|---|
@@ -32,8 +32,9 @@ No app Windows, a data escrita no título cria o lembrete, sem abrir outra janel
 - O que se repete começa no mês do objetivo e vai até ele ser concluído.
 - Mudar a data no texto muda o lembrete, e tirá-la apaga o lembrete. Mudar o resto do texto
   não mexe nele, nem traz de volta um lembrete apagado à mão.
-- Esse lembrete tem um id calculado a partir do id do objetivo (`Frase.IdDoLembrete`). Os
-  outros apps devem usar a mesma conta, para não criar um segundo lembrete.
+- Esse lembrete tem um id calculado a partir do id do objetivo. Todos os
+  apps usam a mesma conta, para não criar um segundo lembrete. Os exemplos que os testes dos
+  apps conferem ficam em `contracts/casos`.
 - O aviso mostra o texto sem a data.
 
 Outros lembretes do mesmo objetivo continuam possíveis pela janela de detalhes.
@@ -43,5 +44,6 @@ Outros lembretes do mesmo objetivo continuam possíveis pela janela de detalhes.
 - **Android:** emulador no dia a dia. Celular real antes de cada versão, porque alguns
   fabricantes atrasam apps em segundo plano.
 - **Windows:** no próprio Windows. Verificado: o aviso aparece com o app fechado.
-- **Linux:** em um Linux com área de trabalho ou máquina virtual. No WSL verificado não
-  havia serviço de notificações.
+- **Linux:** em um Linux com área de trabalho ou máquina virtual. O WSL não mostra
+  notificações. Nele foi verificado, com um serviço de notificações de teste, que o systemd
+  chama o app fechado na hora certa e que o clique abre o mês.

@@ -1,0 +1,136 @@
+{
+  "agora": "2027-01-01T16:00",
+  "entende": [
+    {
+      "texto": "Ler 2 livros, todo domingo às 18h",
+      "mes": 1,
+      "trecho": "todo domingo às 18h",
+      "quando": "2027-01-03T18:00",
+      "repeticao": "semanal"
+    },
+    {
+      "texto": "Correr toda terça-feira 7:30",
+      "mes": 1,
+      "trecho": "toda terça-feira 7:30",
+      "quando": "2027-01-05T07:30",
+      "repeticao": "semanal"
+    },
+    {
+      "texto": "Missa aos domingos, todos os sabados as 9",
+      "mes": 1,
+      "trecho": "todos os sabados as 9",
+      "quando": "2027-01-02T09:00",
+      "repeticao": "semanal"
+    },
+    {
+      "texto": "Toda sexta 15h",
+      "mes": 1,
+      "trecho": "Toda sexta 15h",
+      "quando": "2027-01-08T15:00",
+      "repeticao": "semanal"
+    },
+    {
+      "texto": "Toda sexta 17h",
+      "mes": 1,
+      "trecho": "Toda sexta 17h",
+      "quando": "2027-01-01T17:00",
+      "repeticao": "semanal"
+    },
+    {
+      "texto": "Beber água todo dia 10h",
+      "mes": 1,
+      "trecho": "todo dia 10h",
+      "quando": "2027-01-02T10:00",
+      "repeticao": "diaria"
+    },
+    {
+      "texto": "Alongar todos os dias às 7h15",
+      "mes": 1,
+      "trecho": "todos os dias às 7h15",
+      "quando": "2027-01-02T07:15",
+      "repeticao": "diaria"
+    },
+    {
+      "texto": "Guardar dinheiro todo dia 5",
+      "mes": 1,
+      "trecho": "todo dia 5",
+      "quando": "2027-01-05T09:00",
+      "repeticao": "mensal"
+    },
+    {
+      "texto": "Conta todo dia 31 às 8h",
+      "mes": 4,
+      "trecho": "todo dia 31 às 8h",
+      "quando": "2027-05-31T08:00",
+      "repeticao": "mensal"
+    },
+    {
+      "texto": "Nadar toda segunda 7h",
+      "mes": 6,
+      "trecho": "toda segunda 7h",
+      "quando": "2027-06-07T07:00",
+      "repeticao": "semanal"
+    },
+    {
+      "texto": "Check-up, dia 12 às 10h",
+      "mes": 3,
+      "trecho": "dia 12 às 10h",
+      "quando": "2027-03-12T10:00",
+      "repeticao": "nenhuma"
+    },
+    {
+      "texto": "Viajar dia 1º",
+      "mes": 7,
+      "trecho": "dia 1º",
+      "quando": "2027-07-01T09:00",
+      "repeticao": "nenhuma"
+    },
+    {
+      "texto": "Ligar amanhã 9h para a vó",
+      "mes": 1,
+      "trecho": "amanhã 9h",
+      "quando": "2027-01-02T09:00",
+      "repeticao": "nenhuma"
+    },
+    {
+      "texto": "Comprar pão hoje às 18",
+      "mes": 1,
+      "trecho": "hoje às 18",
+      "quando": "2027-01-01T18:00",
+      "repeticao": "nenhuma"
+    }
+  ],
+  "ignora": {
+    "mes": 2,
+    "textos": [
+      "Ler 2 livros",
+      "Pagar dia 30",
+      "Pagar dia 0",
+      "Almoçar ao meio-dia 12",
+      "Correr todo dia às 25h",
+      "Organizar toda diaria"
+    ]
+  },
+  "sem_data": [
+    {
+      "texto": "Ler 2 livros, todo domingo às 18h",
+      "limpo": "Ler 2 livros"
+    },
+    {
+      "texto": "Ligar amanhã 9h para a vó",
+      "limpo": "Ligar para a vó"
+    },
+    {
+      "texto": "Todo dia",
+      "limpo": "Todo dia"
+    },
+    {
+      "texto": "Ler",
+      "limpo": "Ler"
+    }
+  ],
+  "id_do_lembrete": {
+    "objetivo": "01941f29-7c00-7000-8000-00000000002a",
+    "lembrete": "6db62a09-0f06-85be-963e-9f8f5564801f"
+  }
+}
