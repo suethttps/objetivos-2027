@@ -42,7 +42,8 @@ O CI do GitHub roda as verificações e os testes da API e dos apps em cada PR e
 
 ## Variáveis da API
 
-Os valores de desenvolvimento estão no `mise.toml`.
+Os valores de desenvolvimento estão no `mise.toml`. Nos apps, a versão de desenvolvimento usa a
+API desta máquina, e a de publicação, a do servidor.
 
 | Variável | Descrição |
 |---|---|

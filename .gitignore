@@ -5,6 +5,13 @@
 refs/*
 !refs/.gitkeep
 
+# Instaladores gerados
+dist/
+
+# Chaves
+*.jks
+*.keystore
+
 # Saída do cargo
 target/
 

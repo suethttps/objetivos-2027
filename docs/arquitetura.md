@@ -24,7 +24,7 @@ flowchart LR
 | `app/linux/` | App Linux |
 | `crates/core/` | Modelos e regras em Rust usados pela API e pelo app Linux |
 | `contracts/` | [Contrato OpenAPI](../contracts/openapi.yaml) da API e, depois, casos de teste comuns aos três apps |
-| `deploy/` | Publicação da API |
+| `deploy/` | Publicação da API: [entrega](entrega.md) |
 | `docs/` | Documentação |
 | `scripts/` | Scripts chamados pelas tarefas do mise |
 | `refs/` | Referências locais para assistentes de IA; o conteúdo fica fora do git |

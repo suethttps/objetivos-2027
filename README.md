@@ -4,8 +4,9 @@ Aplicativo de objetivos para 2027, organizados por mês, com lembretes e diário
 nativos para Android, Windows e Linux. Funciona sem internet e sem conta; a conta é
 opcional e serve para ver os mesmos objetivos em todos os aparelhos.
 
-> **Situação:** API e apps Android, Windows e Linux funcionando em desenvolvimento. Nada foi
-> publicado, e o nome do projeto é provisório.
+**[Baixar para Windows, Android ou Linux](https://github.com/suethttps/objetivos-2027/releases/latest)**
+
+> O nome do projeto é provisório.
 
 | Parte | Tecnologia | Pasta |
 |---|---|---|
@@ -37,4 +38,5 @@ http://localhost:8026. As rotas estão no [contrato da API](contracts/openapi.ya
 - [Login](docs/login.md): código por e-mail
 - [Lembretes](docs/lembretes.md): como cada plataforma avisa
 - [Ambiente de desenvolvimento](docs/desenvolvimento.md): WSL, Windows e emulador
+- [Entrega](docs/entrega.md): servidor da API e instaladores
 - [Etapas](docs/etapas.md): ordem do trabalho e pontos em aberto

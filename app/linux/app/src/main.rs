@@ -30,7 +30,14 @@ const AJUDA: &str = "Uso: objetivos2027 [opções]
   --remind        Mostra os avisos que venceram (chamado pelo systemd)
   --desinstalar   Cancela os avisos agendados e sai
 
-OBJETIVOS_API define o endereço da API. Padrão: http://localhost:8080";
+OBJETIVOS_API define o endereço da API.";
+
+/// A versão de desenvolvimento usa a API desta máquina.
+pub const API: &str = if cfg!(debug_assertions) {
+    "http://localhost:8080"
+} else {
+    "https://api-objetivos.customshop.com.br"
+};
 
 #[derive(Debug, Clone)]
 pub struct Opcoes {

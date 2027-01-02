@@ -38,4 +38,4 @@ Se a conta não existir, ela é criada ao confirmar o código.
 ## Envio de e-mail
 
 - **Desenvolvimento:** Mailpit no Docker, que captura as mensagens sem enviá-las.
-- **Produção:** serviço SMTP e domínio, **ainda não escolhidos**.
+- **Produção:** SMTP configurado [no servidor](entrega.md#e-mail).

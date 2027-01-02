@@ -15,6 +15,12 @@ namespace Objetivos.App;
 /// </summary>
 public partial class App : Application
 {
+#if DEBUG
+    private const string Api = "http://localhost:8080"; // a API desta máquina
+#else
+    private const string Api = "https://api-objetivos.customshop.com.br";
+#endif
+
     private EventWaitHandle? _jaAberto;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -58,7 +64,7 @@ public partial class App : Application
 
         Directory.CreateDirectory(pasta);
         var banco = new Banco(Path.Combine(pasta, "objetivos.db"));
-        var api = new ClienteApi(new Uri(Environment.GetEnvironmentVariable("OBJETIVOS_API") ?? "http://localhost:8080"));
+        var api = new ClienteApi(new Uri(Environment.GetEnvironmentVariable("OBJETIVOS_API") ?? Api));
         var sinc = new Sincronizador(banco, api, new CofreWindows(perfil), Environment.MachineName is { Length: <= 60 } nome ? nome : "Windows");
         var janela = new JanelaPrincipal(banco, sinc);
         MainWindow = janela;
