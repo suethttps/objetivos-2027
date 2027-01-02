@@ -33,7 +33,7 @@ Se a conta não existir, ela é criada ao confirmar o código.
 |---|---|
 | Android | Protegida por chave do Keystore |
 | Windows | Gerenciador de Credenciais |
-| Linux | Secret Service |
+| Linux | Secret Service. Sem ele, como no WSL, um arquivo que só o usuário lê |
 
 ## Envio de e-mail
 

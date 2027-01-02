@@ -30,6 +30,26 @@ jobs:
       - run: mise run check
       - run: mise run tests # sobe o Postgres pelo docker-compose.yml
 
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: cargo-linux-${{ hashFiles('Cargo.lock', 'mise.toml') }}
+          restore-keys: cargo-linux-
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev xvfb dbus-x11
+      - run: mise run linux:check
+      - run: xvfb-run -a dbus-run-session -- mise run linux:tests # usa o app em uma tela virtual
+        env:
+          GSK_RENDERER: cairo
+
   windows:
     runs-on: ubuntu-latest # o app compila no Linux, como no WSL
     timeout-minutes: 15

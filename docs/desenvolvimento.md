@@ -11,8 +11,11 @@ bem mais lenta. O mise cuida das versões e tarefas.
 | `mise run windows:dev` | Compila o app Windows e abre no Windows |
 | `mise run windows:check` | Compila o app Windows sem abrir |
 | `mise run windows:tests` | Testes do app Windows |
-| `mise run check` | Formatação e lint do Rust e contrato |
-| `mise run tests` | Testes do Rust; cada um usa um banco temporário |
+| `mise run linux:dev` | Compila e abre o app Linux |
+| `mise run linux:check` | Lint do app Linux |
+| `mise run linux:tests` | Usa o app Linux sozinho, em uma janela que abre por cerca de 20 segundos |
+| `mise run check` | Formatação, lint da API e dos dados do app Linux, e contrato |
+| `mise run tests` | Testes da API, com um banco temporário para cada um, e dos dados do app Linux |
 | `mise run infra:up` | Sobe Postgres e Mailpit |
 | `mise run infra:db` | Sobe só o Postgres |
 | `mise run infra:down` | Derruba os dois e mantém os dados do banco |
@@ -32,7 +35,7 @@ Os serviços só aceitam conexões desta máquina. As portas diferem das usadas 
 buildframes, para os dois projetos rodarem juntos. Para mudar algum valor, copie
 `.env-example` para `.env`.
 
-O CI do GitHub roda as verificações e os testes da API e do app Windows em cada PR e na `master`.
+O CI do GitHub roda as verificações e os testes da API e dos apps em cada PR e na `master`.
 
 ## Variáveis da API
 
@@ -98,13 +101,26 @@ chamado `objetivos` no *Device Manager*. Depois, o emulador abre sozinho pelo Po
 
 No emulador, a API fica em `http://10.0.2.2:8080`.
 
-## Linux
+## Linux: `mise run linux:dev`
 
-Pacotes necessários, ainda não instalados:
+Pacotes necessários, uma única vez:
 
 ```bash
 sudo apt install build-essential pkgconf libgtk-4-dev libadwaita-1-dev
 ```
+
+No WSL, a janela aparece no Windows. Os dados ficam em `~/.local/share/objetivos2027`. As
+opções `--dados` e `--desinstalar` e a variável `OBJETIVOS_API` são as mesmas do Windows:
+
+```bash
+mise run linux:dev --dados /tmp/teste
+```
+
+| Pasta | Conteúdo |
+|---|---|
+| `app/linux/app` | O caderno, avisos e cofre do Linux |
+| `app/linux/nucleo` | Dados locais, sincronização, agenda, listas coladas e datas escritas no texto, sem depender do GTK |
+| `contracts/folhas.json` | Cores e desenhos dos meses |
 
 ## Memória
 
