@@ -1,0 +1,7 @@
+# só o que a imagem da API usa
+*
+!Cargo.toml
+!Cargo.lock
+!api/back
+!crates/core
+!app/linux/*/Cargo.toml
