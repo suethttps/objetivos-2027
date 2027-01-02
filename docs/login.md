@@ -31,7 +31,7 @@ Se a conta não existir, ela é criada ao confirmar o código.
 
 | App | Local |
 |---|---|
-| Android | Protegida por chave do Keystore |
+| Android | Arquivo cifrado com uma chave do Keystore, fora das cópias de segurança |
 | Windows | Gerenciador de Credenciais |
 | Linux | Secret Service. Sem ele, como no WSL, um arquivo que só o usuário lê |
 

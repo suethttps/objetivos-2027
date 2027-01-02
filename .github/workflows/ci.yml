@@ -50,6 +50,21 @@ jobs:
         env:
           GSK_RENDERER: cairo
 
+  android:
+    runs-on: ubuntu-latest # os testes na tela precisam de um celular e rodam só na máquina local
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('app/android/**/*.gradle.kts', 'app/android/gradle/libs.versions.toml', 'mise.toml') }}
+          restore-keys: gradle-
+      - run: mise run android:check
+
   windows:
     runs-on: ubuntu-latest # o app compila no Linux, como no WSL
     timeout-minutes: 15

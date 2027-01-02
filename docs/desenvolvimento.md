@@ -14,6 +14,9 @@ bem mais lenta. O mise cuida das versões e tarefas.
 | `mise run linux:dev` | Compila e abre o app Linux |
 | `mise run linux:check` | Lint do app Linux |
 | `mise run linux:tests` | Usa o app Linux sozinho, em uma janela que abre por cerca de 20 segundos |
+| `mise run android:dev` | Compila o app Android e abre no emulador ou celular |
+| `mise run android:check` | Lint do app Android e testes dos dados dele |
+| `mise run android:tests` | Usa o app Android sozinho, no emulador ou celular, por cerca de 1 minuto |
 | `mise run check` | Formatação, lint da API e dos dados do app Linux, e contrato |
 | `mise run tests` | Testes da API, com um banco temporário para cada um, e dos dados do app Linux |
 | `mise run infra:up` | Sobe Postgres e Mailpit |
@@ -54,8 +57,6 @@ Os valores de desenvolvimento estão no `mise.toml`.
 
 ## Onde cada parte compila
 
-A tarefa do Android, citada abaixo, **ainda não existe**.
-
 | Parte | Compila em | Testa em |
 |---|---|---|
 | API | WSL | WSL, com Postgres e Mailpit no Docker |
@@ -89,17 +90,34 @@ Para depurar com breakpoints ou usar o editor visual, usar o Visual Studio no Wi
 
 ## Android: `mise run android:dev`
 
-Abre o emulador no Windows, compila no WSL e instala com o `adb.exe` do Windows. Esse
-fluxo **ainda não foi testado**.
+Compila no WSL, abre o emulador no Windows, se não houver um aparelho ligado, e instala com o
+`adb.exe` do Windows.
 
-Preparação, uma única vez: instalar o Android Studio no Windows e criar um celular virtual
-chamado `objetivos` no *Device Manager*. Depois, o emulador abre sozinho pelo PowerShell:
+Preparação, uma única vez:
 
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd objetivos
+1. Instalar o Android Studio no Windows e criar um celular virtual chamado `objetivos` no
+   *Device Manager*.
+2. No WSL, pôr as [ferramentas de linha de comando](https://developer.android.com/studio#command-line-tools-only)
+   em `~/Android/Sdk/cmdline-tools/latest` e instalar o que a compilação usa:
+
+```bash
+mise exec -- ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager \
+  "platforms;android-37.2" "build-tools;36.1.0" "platform-tools"
 ```
 
-No emulador, a API fica em `http://10.0.2.2:8080`.
+A variável `OBJETIVOS_API`, na compilação, muda o endereço da API. O padrão,
+`http://10.0.2.2:8080`, é o computador visto pelo emulador.
+
+Os testes usam dados separados dos seus. O de login só vai até o fim com a API no ar:
+
+```bash
+mise run android:tests -e api http://10.0.2.2:8080 -e mailpit http://10.0.2.2:8026
+```
+
+| Pasta | Conteúdo |
+|---|---|
+| `app/android/app` | O caderno, avisos e cofre do Android |
+| `app/android/nucleo` | Dados locais, sincronização, agenda, listas coladas e datas escritas no texto, sem depender do Android |
 
 ## Linux: `mise run linux:dev`
 
