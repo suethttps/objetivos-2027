@@ -16,4 +16,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../contracts/casos/*.json" LinkBase="casos" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
